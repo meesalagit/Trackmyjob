@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
 import "./App.css";
+import JobFitChecker from "./JobFitChecker";
 import {
   BarChart,
   Bar,
@@ -645,6 +646,8 @@ if (!token) {
             {editingJobId ? "Update Job" : "Add Job"}
             </button>
       </form>
+
+            <JobFitChecker />
 
       <hr />
 

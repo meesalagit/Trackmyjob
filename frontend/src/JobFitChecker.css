@@ -1,0 +1,93 @@
+.fit-checker {
+  margin: 30px 0;
+  padding: 20px;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+}
+
+.fit-subtitle {
+  color: #666;
+  margin-top: -6px;
+}
+
+.fit-checker form label {
+  display: block;
+  font-weight: 600;
+  margin: 12px 0 6px;
+}
+
+.fit-checker textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 14px;
+  resize: vertical;
+}
+
+.fit-checker button {
+  margin-top: 12px;
+}
+
+.fit-checker button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.fit-error {
+  margin-top: 12px;
+  padding: 10px;
+  border-radius: 8px;
+  background: #fdecea;
+  color: #b3261e;
+}
+
+.fit-result {
+  margin-top: 20px;
+}
+
+.fit-score {
+  font-size: 40px;
+  font-weight: 700;
+}
+
+.fit-score.high { color: #1e8e3e; }
+.fit-score.medium { color: #e37400; }
+.fit-score.low { color: #c5221f; }
+
+.fit-summary {
+  color: #333;
+  line-height: 1.5;
+}
+
+.fit-section h4 {
+  margin: 14px 0 8px;
+}
+
+.fit-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.fit-tag {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+}
+
+.fit-tag.green { background: #e6f4ea; color: #1e8e3e; }
+.fit-tag.red { background: #fdecea; color: #c5221f; }
+.fit-tag.gray { background: #f1f3f4; color: #444; }
+
+.fit-checks {
+  margin-top: 16px;
+  padding: 10px;
+  border-radius: 8px;
+  background: #f8f9fa;
+  font-size: 13px;
+  color: #555;
+}

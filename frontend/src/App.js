@@ -161,7 +161,8 @@ finally {
       applied_date: appliedDate,
       job_link: jobLink,
       notes: notes,
-    }
+    },
+    { headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } }
   );
 
   console.log(response.data);
@@ -181,7 +182,8 @@ finally {
       applied_date: appliedDate,
       job_link: jobLink,
       notes: notes,
-    }
+    },
+    { headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } }
   );
 
   console.log(response.data);
@@ -227,7 +229,8 @@ finally {
   const deleteJob = async (id) => {
     try {
       await axios.delete(
-        `https://trackmyjob-geau.onrender.com/job-applications/${id}`
+        `https://trackmyjob-geau.onrender.com/job-applications/${id}`,
+        { headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } }
       );
 
       alert("Job application deleted successfully");
@@ -253,7 +256,8 @@ finally {
         applied_date: job.applied_date,
         job_link: job.job_link,
         notes: job.notes,
-      }
+      },
+      { headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } }
     );
 
     alert("Job status updated successfully");

@@ -8,6 +8,11 @@ const { Client } = require("pg");
 
 const app = express();
 
+const JWT_SECRET = process.env.JWT_SECRET;
+if (!JWT_SECRET) {
+  console.log("WARNING: JWT_SECRET is not set. Login will not work.");
+}
+
 app.use(cors());
 
 app.use(express.json());
@@ -36,7 +41,7 @@ client.connect()
     const hashedPassword = await bcrypt.hash(password, 10);
 
     const result = await client.query(
-      "INSERT INTO users (name, email, password) VALUES ($1, $2, $3) RETURNING *",
+      "INSERT INTO users (name, email, password) VALUES ($1, $2, $3) RETURNING id, name, email",
       [name, email, hashedPassword]
     );
 
@@ -88,7 +93,7 @@ app.post("/login", async (req, res) => {
         id: user.id,
         email: user.email,
       },
-      "mysecretkey",
+      JWT_SECRET,
       {
         expiresIn: "1d",
       }
@@ -119,7 +124,7 @@ const verifyToken = (req, res, next) => {
   const token = authHeader.split(" ")[1];
 
   try {
-    const decoded = jwt.verify(token, "mysecretkey");
+    const decoded = jwt.verify(token, JWT_SECRET);
 
     req.user = decoded;
 
@@ -147,117 +152,6 @@ app.get("/", (req, res) => {
   res.send("TrackMyJob backend is running");
 });
 
-app.get("/users", async (req, res) => {
-  try {
-    const result = await client.query('SELECT * FROM "Users"');
-    res.json(result.rows);
-  } catch (err) {
-    res.status(500).json({ error: "Failed to fetch users" });
-  }
-});
-
-app.get("/users/:id", async (req, res) => {
-  try {
-    const { id } = req.params;
-
-    const result = await client.query(
-      'SELECT * FROM "Users" WHERE id = $1',
-      [id]
-    );
-
-    if (result.rows.length === 0) {
-      return res.status(404).json({
-        error: "User not found",
-      });
-    }
-
-    res.json(result.rows[0]);
-  } catch (err) {
-    res.status(500).json({
-      error: "Failed to fetch user",
-    });
-  }
-});
-
-app.post("/users", async (req, res) => {
-  try {
-    const { name, email, password } = req.body;
-
-    if (!name || !email || !password) {
-      return res.status(400).json({
-        error: "All fields are required",
-      });
-    }
-
-    const result = await client.query(
-      'INSERT INTO "Users" (name, email, password) VALUES ($1, $2, $3) RETURNING *',
-      [name, email, password]
-    );
-
-    res.status(201).json(result.rows[0]);
-  } catch (err) {
-    if (err.code === "23505") {
-      return res.status(409).json({
-        error: "Email already exists",
-      });
-    }
-
-    res.status(500).json({
-      error: "Failed to create user",
-    });
-  }
-});
-
-app.put("/users/:id", async (req, res) => {
-  try {
-    const { id } = req.params;
-    const { name, email, password } = req.body;
-
-    const result = await client.query(
-      'UPDATE "Users" SET name = $1, email = $2, password = $3 WHERE id = $4 RETURNING *',
-      [name, email, password, id]
-    );
-
-    if (result.rows.length === 0) {
-      return res.status(404).json({
-        error: "User not found",
-      });
-    }
-
-    res.json(result.rows[0]);
-  } catch (err) {
-    res.status(500).json({
-      error: "Failed to update user",
-    });
-  }
-});
-
-app.delete("/users/:id", async (req, res) => {
-  try {
-    const { id } = req.params;
-
-    const result = await client.query(
-      'DELETE FROM "Users" WHERE id = $1 RETURNING *',
-      [id]
-    );
-
-    if (result.rows.length === 0) {
-      return res.status(404).json({
-        error: "User not found",
-      });
-    }
-
-    res.json({
-      message: "User deleted successfully",
-      deletedUser: result.rows[0],
-    });
-  } catch (err) {
-    res.status(500).json({
-      error: "Failed to delete user",
-    });
-  }
-});
-
 app.get("/job-applications", verifyToken, async (req, res) => {
   try {
     const result = await client.query(
@@ -272,13 +166,13 @@ app.get("/job-applications", verifyToken, async (req, res) => {
     });
   }
 });
-app.get("/job-applications/:id", async (req, res) => {
+app.get("/job-applications/:id", verifyToken, async (req, res) => {
   try {
     const { id } = req.params;
 
     const result = await client.query(
-      "SELECT * FROM job_applications WHERE id = $1",
-      [id]
+      "SELECT * FROM job_applications WHERE id = $1 AND user_id = $2",
+      [id, req.user.id]
     );
 
     if (result.rows.length === 0) {

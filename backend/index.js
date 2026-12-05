@@ -129,6 +129,18 @@ const verifyToken = (req, res, next) => {
     });
   }
 };
+const { checkJobFit } = require("./jobFit");
+
+app.post("/ai/job-fit", verifyToken, async (req, res) => {
+  try {
+    const { jobDescription, resumeText } = req.body;
+    const result = await checkJobFit(jobDescription, resumeText);
+    res.json(result);
+  } catch (err) {
+    console.log(err);
+    res.status(err.status || 500).json({ error: err.message || "AI check failed" });
+  }
+});
 
 app.get("/", (req, res) => {
   res.send("TrackMyJob backend is running");
